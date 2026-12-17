@@ -14,6 +14,11 @@ export const SECURE_CONTEXT_ERROR =
 export const LINE_IN_USE_ERROR =
   "The line is in use — this phone screener handles one call at a time. Please try again in a moment.";
 
+// While the phone bridge is connected it reserves the backend (backend #282):
+// every other client's `POST /offer` gets 409, unless the backend runs with DEBUG.
+export const PHONE_LINE_RESERVED_ERROR =
+  "Web calls are turned off while the phone line is connected — the screener is answering the office phone.";
+
 // One finalized line of conversation text from the backend's `transcript`
 // DataChannel: caller = STT result, responder = the text handed to TTS
 // (greeting, disclosure, and each reply). Mirrors the backend's
@@ -59,6 +64,8 @@ async function sendOffer(
   // 503 on /offer means the concurrent-session cap was hit (the only 503 this
   // endpoint raises) — the line is busy. Everything else is a real error.
   if (res.status === 503) throw new Error(LINE_IN_USE_ERROR);
+  // 409: the phone bridge holds the line (backend #282).
+  if (res.status === 409) throw new Error(PHONE_LINE_RESERVED_ERROR);
   if (!res.ok) throw new Error(`Signaling server error: ${res.status}`);
   return res.json();
 }
