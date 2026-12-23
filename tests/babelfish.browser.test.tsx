@@ -18,18 +18,22 @@ describe("Babelfish component", () => {
   let container: HTMLDivElement;
   let root: ReturnType<typeof createRoot>;
 
-  beforeEach(() => {
-    // The component fetches GET /scenarios on mount — serve a fixed list.
+  // The component fetches GET /scenarios on mount — serve a fixed list.
+  const serveScenarios = (...slugs: string[]) =>
     vi.stubGlobal(
       "fetch",
       vi.fn(
         async () =>
           new Response(
-            JSON.stringify({ scenarios: [{ slug: "demo", name: "Demo", version: "1" }] }),
+            JSON.stringify({
+              scenarios: slugs.map((slug) => ({ slug, name: slug, version: "1" })),
+            }),
             { status: 200, headers: { "Content-Type": "application/json" } },
           ),
       ),
     );
+
+  beforeEach(() => {
     container = document.createElement("div");
     document.body.appendChild(container);
     root = createRoot(container);
@@ -41,7 +45,8 @@ describe("Babelfish component", () => {
     vi.unstubAllGlobals();
   });
 
-  test("renders title, scenario picker, and a disabled Connect button", async () => {
+  test("with several scenarios, Connect waits for a choice", async () => {
+    serveScenarios("demo", "other");
     root.render(<Babelfish />);
 
     const heading = await waitForElement("h1");
@@ -49,11 +54,19 @@ describe("Babelfish component", () => {
 
     // The fetched scenario appears in the picker.
     const option = await waitForElement("option[value='demo']");
-    expect(option?.textContent).toContain("Demo");
+    expect(option?.textContent).toContain("demo");
 
     // Connect stays disabled until a scenario is chosen.
     const button = document.querySelector("button");
     expect(button?.textContent).toBe("Connect");
     expect(button?.disabled).toBe(true);
+  });
+
+  test("a single scenario is selected, so Connect works at once", async () => {
+    serveScenarios("demo");
+    root.render(<Babelfish />);
+    await waitForElement("option[value='demo']");
+    await vi.waitFor(() => expect(document.querySelector("select")?.value).toBe("demo"));
+    expect(document.querySelector("button")?.disabled).toBe(false);
   });
 });

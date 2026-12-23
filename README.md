@@ -53,7 +53,7 @@ The app will be available at `http://localhost:5173`.
 ## Usage
 
 1. Open `http://localhost:5173` in your browser
-2. Pick a **scenario** from the dropdown (loaded from the backend's `GET /scenarios`)
+2. Pick a **scenario** from the dropdown (loaded from the backend's `GET /scenarios`). When the backend offers only one, it is already selected
 3. Click the green **Connect** button (disabled until a scenario is selected)
 4. Allow microphone access when prompted
 5. The button turns red and audio visualization appears
