@@ -2,6 +2,7 @@ import { useRef, useEffect, useState } from "react";
 import { useWebRTC, type ConnectionState, type TranscriptLine } from "../lib/webrtc/useWebRTC";
 import { fetchScenarios, type ScenarioSummary } from "../lib/api/scenarios";
 import { AudioVisualizer } from "./AudioVisualizer";
+import { FeedbackButton } from "./FeedbackButton";
 
 function TranscriptPanel({ lines }: { lines: TranscriptLine[] }) {
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -223,6 +224,7 @@ export function Babelfish() {
         <TranscriptPanel lines={transcript} />
         <audio ref={remoteAudioRef} autoPlay playsInline className="hidden" />
       </div>
+      <FeedbackButton disabled={isLive} />
     </main>
   );
 }
