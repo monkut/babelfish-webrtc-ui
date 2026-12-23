@@ -9,6 +9,7 @@ A WebRTC-based voice interface for the Babelfish backend. This SPA connects to t
 - JWT auth: exchanges client credentials at `POST /token`, sends the bearer token on `POST /offer`
 - WebRTC audio streaming to babelfish-backend; receives TTS audio responses
 - Real-time audio visualization while connected
+- Feedback button (lower right): records up to 60 s of spoken feedback and sends it to `POST /feedback`; listen in the backend admin under Feedback
 
 ## Prerequisites
 
