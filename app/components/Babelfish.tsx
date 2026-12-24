@@ -158,11 +158,17 @@ function useScenarioList() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    fetchScenarios()
-      .then(setScenarios)
-      .catch((err: unknown) =>
-        setError(err instanceof Error ? err.message : "Failed to load scenarios"),
-      );
+    const load = async () => {
+      try {
+        const list = await fetchScenarios();
+        setScenarios(list);
+        // Nothing to choose when the backend offers one scenario (backend #301).
+        if (list.length === 1) setSelected(list[0].slug);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Failed to load scenarios");
+      }
+    };
+    void load();
   }, []);
 
   return { scenarios, selected, setSelected, error };
